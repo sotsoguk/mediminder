@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">MediMinder</string>
+    <string name="widget_description">Schnelle Medikamenten-Einnahme direkt vom Startbildschirm</string>
+</resources>

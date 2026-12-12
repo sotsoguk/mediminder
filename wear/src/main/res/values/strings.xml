@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">MediMinder</string>
+    <string name="tile_label">MediMinder</string>
+    <string name="tile_description">Nächste Medikamenten-Einnahme &amp; Schnell-Bestätigung</string>
+</resources>
