@@ -1,8 +1,12 @@
 package uk.sotsog.medireminder.wear
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.core.app.ActivityCompat
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -21,10 +25,12 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Medication
+import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.Sync
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
@@ -68,13 +74,20 @@ import uk.sotsog.medireminder.shared.WearReminderItem
 import uk.sotsog.medireminder.shared.WearSyncSnapshot
 
 class WearMainActivity : ComponentActivity() {
+
+  private val hasNotificationPermission = mutableStateOf(true)
+
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
     val store = WearSnapshotStore(applicationContext)
     val phoneClient = WearPhoneClient(applicationContext)
 
+    hasNotificationPermission.value = WearNotificationHelper.hasNotificationPermission(this)
+    requestNotificationPermissionIfNeeded()
+
     setContent {
       val snapshot by store.snapshotFlow.collectAsStateWithLifecycle(initialValue = null)
+      val notifGranted by hasNotificationPermission
       val scope = rememberCoroutineScope()
 
       LaunchedEffect(Unit) {
@@ -84,6 +97,8 @@ class WearMainActivity : ComponentActivity() {
       WearMediTheme {
         WearAppScreen(
           snapshot = snapshot,
+          notificationsEnabled = notifGranted,
+          onRequestNotificationPermission = { requestNotificationPermissionIfNeeded() },
           onConfirmReminder = { reminderId, isEarly ->
             scope.launch {
               phoneClient.confirmReminderIntake(reminderId, isEarly)
@@ -104,6 +119,35 @@ class WearMainActivity : ComponentActivity() {
         )
       }
     }
+  }
+
+  private fun requestNotificationPermissionIfNeeded() {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+      !WearNotificationHelper.hasNotificationPermission(this)
+    ) {
+      ActivityCompat.requestPermissions(
+        this,
+        arrayOf(Manifest.permission.POST_NOTIFICATIONS),
+        REQ_POST_NOTIFICATIONS
+      )
+    }
+  }
+
+  @Deprecated("Handled via ActivityCompat.requestPermissions for lightweight Wear OS activity")
+  override fun onRequestPermissionsResult(
+    requestCode: Int,
+    permissions: Array<String>,
+    grantResults: IntArray
+  ) {
+    super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+    if (requestCode == REQ_POST_NOTIFICATIONS) {
+      hasNotificationPermission.value =
+        grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED
+    }
+  }
+
+  companion object {
+    private const val REQ_POST_NOTIFICATIONS = 1001
   }
 }
 
@@ -138,6 +182,8 @@ private fun WearMediTheme(content: @Composable () -> Unit) {
 @Composable
 private fun WearAppScreen(
   snapshot: WearSyncSnapshot?,
+  notificationsEnabled: Boolean,
+  onRequestNotificationPermission: () -> Unit,
   onConfirmReminder: (Long, Boolean) -> Unit,
   onConfirmMedication: (Long) -> Unit,
   onSyncClick: () -> Unit
@@ -199,6 +245,26 @@ private fun WearAppScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                   )
                 }
+              }
+            }
+          }
+
+          if (!notificationsEnabled) {
+            item {
+              FilledTonalButton(
+                onClick = onRequestNotificationPermission,
+                transformation = SurfaceTransformation(transformationSpec),
+                modifier = Modifier
+                  .fillMaxWidth()
+                  .transformedHeight(this, transformationSpec)
+              ) {
+                Icon(
+                  imageVector = Icons.Rounded.NotificationsActive,
+                  contentDescription = null,
+                  modifier = Modifier.size(16.dp)
+                )
+                Spacer(modifier = Modifier.width(6.dp))
+                Text("Hinweise erlauben", fontSize = 12.sp)
               }
             }
           }

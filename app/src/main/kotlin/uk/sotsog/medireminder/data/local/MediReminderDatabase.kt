@@ -12,6 +12,7 @@ import java.time.ZoneId
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import uk.sotsog.medireminder.BuildConfig
 import uk.sotsog.medireminder.shared.FrequencyType
 import uk.sotsog.medireminder.shared.IntakeStatus
 import uk.sotsog.medireminder.shared.MedicationForm
@@ -59,22 +60,24 @@ abstract class MediReminderDatabase : RoomDatabase() {
     }
 
     private fun buildDatabase(context: Context): MediReminderDatabase {
-      lateinit var db: MediReminderDatabase
-      db = Room.databaseBuilder(
+      lateinit var database: MediReminderDatabase
+      database = Room.databaseBuilder(
         context,
         MediReminderDatabase::class.java,
         "medi_reminder.db"
       )
         .addCallback(object : Callback() {
-          override fun onCreate(sqliteDb: SupportSQLiteDatabase) {
-            super.onCreate(sqliteDb)
-            CoroutineScope(Dispatchers.IO).launch {
-              seedInitialData(db.dao())
+          override fun onCreate(db: SupportSQLiteDatabase) {
+            super.onCreate(db)
+            if (BuildConfig.DEBUG) {
+              CoroutineScope(Dispatchers.IO).launch {
+                seedInitialData(database.dao())
+              }
             }
           }
         })
         .build()
-      return db
+      return database
     }
 
     private suspend fun seedInitialData(dao: MediReminderDao) {

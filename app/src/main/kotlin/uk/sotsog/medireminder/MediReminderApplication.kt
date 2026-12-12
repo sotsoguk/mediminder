@@ -68,11 +68,11 @@ class MediReminderApplication : Application() {
     } else {
       WearReminderAlert(
         reminderId = 0L,
-        title = "Test-Erinnerung",
+        title = "MediMinder Test",
         hour = 8,
         minute = 0,
-        reminderType = ReminderType.VIBRATION_ONLY,
-        medicationNames = listOf("Vitamin D3 (2000 I.E.)")
+        reminderType = ReminderType.NOTIFICATION,
+        medicationNames = listOf("Verbindung zur Uhr aktiv")
       )
     }
     return withTimeoutOrNull(3000L) {

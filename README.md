@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Version-1.0-72E8F8?style=flat-square" alt="Version 1.0" />
+  <img src="https://img.shields.io/badge/Version-1.1-72E8F8?style=flat-square" alt="Version 1.1" />
   <img src="https://img.shields.io/badge/Android-8.0%2B%20(API%2026)-3DDC84?style=flat-square&logo=android&logoColor=white" alt="Android 8.0+" />
   <img src="https://img.shields.io/badge/Wear%20OS-3.0%2B%20(API%2030)-4285F4?style=flat-square&logo=wearos&logoColor=white" alt="Wear OS 3.0+" />
   <img src="https://img.shields.io/badge/Kotlin-2.3%20%7C%20Compose%20M3-7F52FF?style=flat-square&logo=kotlin&logoColor=white" alt="Kotlin & Compose" />
@@ -56,8 +56,8 @@ Beide Apps teilen sich dieselbe `applicationId` (`uk.sotsog.medireminder`) und R
 
 ### Fertige Release-APKs (empfohlen)
 Lade die aktuellen signierten APKs aus den **[GitHub Releases](https://github.com/sotsoguk/mediminder/releases)** herunter:
-- `MediMinder-v1.0-phone.apk` → auf dem Android-Smartphone installieren
-- `MediMinder-v1.0-wear.apk` → per ADB / WLAN-Debugging (oder *Wear Installer 2*) auf der Wear OS Uhr installieren
+- `MediMinder-v1.1-phone.apk` → auf dem Android-Smartphone installieren
+- `MediMinder-v1.1-wear.apk` → per ADB / WLAN-Debugging (oder *Wear Installer 2*) auf der Wear OS Uhr installieren
 
 > **Tipp:** Kompatibel mit **Obtainium** für automatische Updates direkt aus GitHub Releases.
 
